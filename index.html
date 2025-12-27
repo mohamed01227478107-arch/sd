@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام البحث عن طلاب الامتحانات - التمريض</title>
+    <style>
+        /* General Reset & Typography */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            /* Gold x White Gradient Animation */
+            background: linear-gradient(45deg, #ffffff, #FFD700, #F0E68C, #ffffff);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #333;
+            padding-bottom: 60px; /* Space for footer */
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Container */
+        .container {
+            width: 90%;
+            max-width: 800px;
+            margin: 20px auto;
+            text-align: center;
+            z-index: 1;
+        }
+
+        /* Header: Author Name */
+        .author-header {
+            font-size: 1.5rem;
+            font-weight: 900; /* Very Bold */
+            color: #222;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* Course Info Section */
+        .course-info {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border: 2px solid #daa520;
+        }
+
+        .course-title {
+            font-size: 1.1rem;
+            font-weight: 800; /* Bold */
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .course-details {
+            font-size: 1rem;
+            font-weight: 700; /* Bold */
+            color: #444;
+        }
+
+        /* Search Bar */
+        .search-container {
+            margin: 30px 0;
+            position: relative;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            font-weight: 700; /* Bold */
+            border: none;
+            border-radius: 50px;
+            background: #ffffff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            color: #222;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        #searchInput:focus {
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            transform: scale(1.01);
+        }
+
+        /* Total Count */
+        #totalCount {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #555;
+            background: rgba(255,255,255,0.6);
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 20px;
+        }
+
+        /* Countdown */
+        #countdown {
+            display: none; /* Hidden initially */
+            font-size: 1.3rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.9);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .count-green { color: #2ecc71; border: 2px solid #2ecc71; }
+        .count-red { color: #e74c3c; border: 2px solid #e74c3c; }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .result-box {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid #daa520;
+            text-align: center;
+            animation: fadeInUp 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        .box-label {
+            display: block;
+            font-size: 0.9rem;
+            color: #777;
+            margin-bottom: 5px;
+        }
+
+        .box-value {
+            font-size: 1.1rem;
+            font-weight: 900; /* Very Bold */
+            color: #111;
+            word-wrap: break-word;
+        }
+
+        /* Hall Legend */
+        .hall-legend {
+            display: none; /* Hidden initially */
+            margin-top: 40px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            color: #555;
+            border: 1px dashed #999;
+        }
+
+        .legend-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .legend-item {
+            margin: 0 10px;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: #222;
+            color: #fff;
+            text-align: center;
+            padding: 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .results-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .author-header {
+                font-size: 1.3rem;
+            }
+            .box-value {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Author Name -->
+        <div class="author-header">By Mohamed Salah</div>
+
+        <!-- Course Info -->
+        <div class="course-info">
+            <div class="course-title" id="courseTitleDisplay">...</div>
+            <div class="course-details" id="courseDateDisplay">...</div>
+        </div>
+
+        <!-- Total Count -->
+        <div id="totalCount">إجمالي الطلاب: 0</div>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="ابحث برقم الجلوس (ID) أو الاسم الثلاثي..." autocomplete="off">
+        </div>
+
+        <!-- Countdown -->
+        <div id="countdown">
+            باقي على الامتحان: <span id="daysRemaining">0</span> أيام
+        </div>
+
+        <!-- Results Area -->
+        <div id="resultsArea" class="results-grid"></div>
+
+        <!-- Hall Legend -->
+        <div class="hall-legend" id="hallLegend">
+            <span class="legend-title">توضيح أسماء القاعات (قديم -> جديد):</span>
+            <span class="legend-item">A → L3</span>
+            <span class="legend-item">B → L4</span>
+            <span class="legend-item">C → L2</span>
+            <span class="legend-item">D → L1A</span>
+            <span class="legend-item">E → L1B</span>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        Final Nursing Exams – Level 2
+    </footer>
+
+    <script>
+        // Raw data from the provided PDF text
+        const rawData = `
+Ministry of Higher Education
+King Salman International University
+Registration & Examinations Department
+Signature Statement Of Students Attending Exams
+2025/2026-Fall
+Course Title Literary Appreciation - (Online)
+Faculty Nursing Course Code ARB114
+Exam Building TUR Library Exam Facility L1a
+Exam Time 11:00 AM to 12:30 PM Exam Date 2025-12-28
+ID - Sit. Nr. Name Signature
+1 222100957 1 Esraa Hassan Fouad Abo Gomaa
+2 223100437 2 Khaled Attia Muhammad Attia Ibrahim
+3 223100911 3 Mohamed Ebrahim Ebrahim Rageb Metwaly
+4 223100912 4 Mohamed Salah Abdo Abdo Ramadan
+5 223100917 5 Sabry Ibrahim Al-Sayyid Mohamad
+6 223100922 6 Amr Moussa Mahmoud Abdallah Bayoumi
+7 223100945 7 Ahmed Ali Mohamed Ali Kediha
+8 223100947 8 Ahmed Gamal Abdel Dayem Abbas
+9 223100952 9 Ahmed Mohamed Abdalla Abbas Elshikh
+10 223100954 10 Ahmed Mohamed Mohamed Salaheldean Alahmdi
+11 223100956 11 Ahmed Sherif Mohamed Eltaher Salem
+12 223100975 12 Amr Mohamed El Sayd Mohamed
+13 223101025 13 Ibrahim Muhammad Al-Sebaei Farag
+14 223101029 14 Islam Muhammad Mahmoud Ahmed Ghallab
+15 223101037 15 Mahmoud Abdelrahman Abdelrahman Elhalaby Ahmed
+16 223101055 16 Mohamad Khaled Khaled Mohamad Ali
+17 223101062 17 Mohamed Alshat Alshat Sobhi Kalil
+18 223101069 18 Mohamed Emad Emad Mohamed Yuossf
+19 223101071 19 Mohamed Fathi Mohamed Fathi Halhul
+20 223101088 20 Mostafa Mohamed Mohamed Mostafa Asfour
+Ministry of Higher Education
+King Salman International University
+Registration & Examinations Department
+Nursing - ARB114 - L1a - 2025-12-28 - 11:00 AM to 12:30 PM
+21 223101090 21 Muhammad Sabry Sayyid Hassan Ghallab
+22 223101124 22 Saif Al-Islam Abdulaziz Al-Shazly
+23 223101165 23 Zahwa Salem Salem Eid Husays
+24 223101172 24 Ahmed Saad Muhammad Mustafa Dabour
+25 223101179 25 Ali Muhammad Abdel Tawab Badawi
+26 223101185 26 Ammar Abdel Idris Mustafa Hamida
+27 223101199 27 Mariam Soliman Mohamed Mossa Salem
+28 223101439 28 Ward Mohamed Mohamed Gaber Elsaydalany
+29 224101053 29 Hesham Hany Hegazy Osman
+30 224101054 30 Ebrahim Ahmad Ebrahim Ahmad
+31 224101055 31 Belal Ali Mohmed Mostafa Eladly
+32 224101056 32 Basant Mahmoud Aly Elbana
+33 224101057 33 Nader Elsayed Ali Gamal Eldeen
+34 224101059 34 Ramadan Elsayed Ramadan Saad Mohammed
+35 224101060 35 Ola Ramadan Mohamed Bekhit
+36 224101061 36 Hajar Sobhy Ebrahem Elmesany
+37 224101063 37 Abdelrahman Khatab Shaban Khatab Dyab
+38 224101065 38 Yousef Ashraf Bayuwmi El Tayar
+39 224101067 39 Aya Ahmed Ragab Tawfiq
+40 224101069 40 Mohamed Gomaa Elsaid Abdulaziz Al-Jaljmouni
+41 224101070 41 Abdullah Essam Suleiman Haraz
+42 224101072 42 Asmaa Hassan Mohamed Elakad Mohamed Ali
+43 224101074 43 Youssef Mahmoud Abdelrahim Mahmoud Ouda
+44 224101076 44 Yasmin Talat Mokhtar El Sherpeny
+Ministry of Higher Education
+King Salman International University
+Registration & Examinations Department
+Nursing - ARB114 - L1a - 2025-12-28 - 11:00 AM to 12:30 PM
+45 224101077 45 Hager Mohamed Ragab Khames
+46 224101079 46 Fatema Mohammed Abdel Rahman Yeusf
+47 224101080 47 Merna Esmael Mohamed Ebrahim Elkat
+48 224101081 48 Ganna Hassan Ahmed Ramadan
+49 224101083 49 Omar Mohammed Al-Sayed Mohammed Abu Al-Anin
+50 224101085 50 Omar Farahat Mohamed Khalifa
+51 224101087 51 Waad Saleh Nser Saleh
+52 224101088 52 Noorhan Khallaf Thabit Ali Khallaf
+53 224101089 53 Maryam Said Abdelsabour Mohamed Elsayed
+54 224101090 54 Fayza Mohamed Elsayed Mohamed Saad
+55 224101095 55 Shahd Waled Slama Zakaria
+56 224101097 56 Fatma Mohamed Abdelfattah Kotb
+57 224101098 57 Hager Mahmoud Mohamed Mahmoud Ali
+58 224101099 58 Mohamed Emad Sabbah Nassar
+59 224101100 59 Amera Meslhy Esmail Ali
+60 224101101 60 Habiba Shaaban Mohamed Abd El-Halim Allam
+61 224101102 61 Abdallah Mohamed Ramadan Mohamed Ahmed
+62 224101103 62 Habiba Mohamed Mahmoud Mohamed Salem
+63 224101104 63 Hanaa Wagih Abdelwahab Zaki Shiekh
+64 224101105 64 Ahmad Essam Awad Muhammad Al Said
+65 224101107 65 Muhammad Rabie Muhammad Abdel Hamid Jaber
+66 224101108 66 Youssef Nashaat Abdullah Abdul Salam El-Saka
+67 224101111 67 Ahmed Hazem Elsaid Hamed Yousef
+68 224101113 68 Karim Mahmoud Mohamed Saad Mohamed
+Ministry of Higher Education
+King Salman International University
+Registration & Examinations Department
+Nursing - ARB114 - L1a - 2025-12-28 - 11:00 AM to 12:30 PM
+69 224101114 69 Youssif Ahmed Mohamed Fathallah Alazamy
+70 224101115 70 Alaa Adel El Sayed Shousha
+Examination Committee Stats & Observers
+Number of Students Attending Number of Absent Students
+Ministry of Higher Education
+King Salman International University
+Registration & Examinations Department
+Signature Statement Of Students Attending Exams
+2025/2026-Fall
+Course Title Literary Appreciation - (Online)
+Faculty Nursing Course Code ARB114
+Exam Building TUR Library Exam Facility L1b
+Exam Time 11:00 AM to 12:30 PM Exam Date 2025-12-28
+ID - Sit. Nr. Name Signature
+1 224101116 71 Mohmmed Khaled Ahmed
+2 224101117 72 Haneen Mohammed Ali Hassan Ebrahem
+3 224101119 73 Ahmed Mahmoud Mohamed Saad Mohamed
+4 224101120 74 Sherif Ashraf Mohammed Elnakib
+5 224101121 75 Abdullah Mohamed Mohamed Ramadan Al Maghraby
+6 224101122 76 Musad Ibrahim Musad Nasef
+7 224101123 77 Mohamed Said Mahmoud Khatab
+8 224101124 78 Arwa Elsayed Mahmoud Abdel Shafy Sharaf
+9 224101125 79 Mohamed Abd Elfattah Elshahat Zaki Abd Elmageed
+10 224101126 80 Hagar Esam Atay Ahmed Eshiekh Ahmed
+11 224101127 81 Mazen Mohamed Haroun Mohamed
+12 224101129 82 Malak Mohamed Alsayed Abo Alella
+13 224101132 83 Rehab Mohamed Mostafa Elsayed Lahloba
+14 224101135 84 Maryam Abd Elaziz Mahrous Mohamed Elfiky
+15 224101136 85 Menna Tullah Hussien
+16 224101137 86 Ahmed Mohamed Esmile Hassin Basla
+17 224101138 87 Muhannad Ahmed Abdel Halim Suleiman Dunia
+18 224101139 88 Ahmed Ali El-Din Ibrahim Abdel-Wahab
+19 224101141 89 Alhassan Ali Hassan Ali Ibrahim
+20 224101142 90 Haidy Elsayd Mohamed Elsayd
+Ministry of Higher Education
+King Salman International University
+Registration & Examinations Department
+Nursing - ARB114 - L1b - 2025-12-28 - 11:00 AM to 12:30 PM
+21 224101143 91 Tarek Alsaeed Mohamad Ali Abdullah
+22 224101144 92 Eman Mohamed Elsaied Abdallah
+23 224101145 93 Muhammad Al-Sayed Abdel-Wadud
+24 224101146 94 Mohamed Samy Lotfy Hassan Behery
+25 224101147 95 Samaa Ahmed Mahmoud Ahmed
+26 224101148 96 Fayza Fahmy Gamal Fahmy Hanafi
+27 224101149 97 Aya Naser Saad Eldamaty
+28 224101150 98 Yasmeen Elmorshedy Mohamed Moustafa
+29 224101154 99 Mohamed Waled Hamdy Elsayed Hamed
+30 224101156 100 Rewan Mamdoh Saad Elneney
+31 224101159 101 Hana Hani Ayat Baghdadi Muhammad
+32 224101160 102 Menna Ahmed Elsaeed Ahmed Eltorgey
+33 224101161 103 Dalia Awad Mosbah Hussien
+34 224101164 104 Fatma Saad Mousa Mohamed
+35 224101165 105 Hager Ali Elmeraey Dawood
+36 224101167 106 Alaa Ali Abdel Aziz Abdel Aziz Sayed Al Ahl
+37 224101168 107 Esraa Ramadan Goda Hemada Abdel-Aziz
+38 224101169 108 Mahmoud Khaled Esmaeel Esmaeel Esaa
+39 224101170 109 Arwa Nasem Saleh Abdalghafar Basha Khald
+40 224101171 110 Omnia Saad Ibrahim Saad Ismail
+Examination Committee Stats & Observers
+Number of Students Attending Number of Absent Students
+Ministry of Higher Education
+King Salman International University
+Registration & Examinations Department
+Signature Statement Of Students Attending Exams
+2025/2026-Fall
+Course Title Literary Appreciation - (Online)
+Faculty Nursing Course Code ARB114
+Exam Building TUR Library Exam Facility L2
+Exam Time 11:00 AM to 12:30 PM Exam Date 2025-12-28
+ID - Sit. Nr. Name Signature
+1 224101172 111 Ehab Ali Mohamed Ali Mousa
+2 224101173 112 Abeer Magdy Saber Mohamed
+3 224101174 113 Dina Ahmed Mahmoud Abdul Hamid Alsayed
+4 224101175 114 Ibraheem Hussen Hussen Mohamed Elmowafy
+5 224101177 115 Heba Esmaiel Abdullah Mohamed Elsayed
+6 224101178 116 Serag Reda Youns Abdo Mohamed
+7 224101180 117 Ismail Abdulnabee Ismai Abdulnabee Meklash
+8 224101183 118 Shza Badwy Mahmoud Abdelazym
+9 224101185 119 Hasnaa Mohamed Ali Ali Alganyni
+10 224101187 120 Mohamed Hassan Shaban Shlokamy
+11 224101188 121 Mahmoud Abdo Alborai Hassa7Nien
+12 224101189 122 Basmala Hemida Sloma Hemida
+13 224101191 123 Nour Saad El Sayed Saad
+14 224101192 124 Rawan Rezq Mahmoud Ellebda
+15 224101193 125 Mohamed Mahmud Mohamed Elshenawy Abo Elesaad
+16 224101194 126 Fares Abdelghafar Fares Abdelghafar
+17 224101196 127 Salsabeel Tarek Ahmed Ali
+18 224101197 128 Youssef Yasser Hussein Naji Hegazy
+19 224101198 129 Esmael Mohamed Esmael Mohamed
+20 224101199 130 Esraa Ebrahim Salem Ebrahim Salem
+Ministry of Higher Education
+King Salman International University
+Registration & Examinations Department
+Nursing - ARB114 - L2 - 2025-12-28 - 11:00 AM to 12:30 PM
+21 224101204 131 Haneen Aly Mohamed Aly Mohamed
+22 224101205 132 Zeiad Abdalla Rabia Abdelhady Sherif
+23 224101206 133 Iyad Nasser Hamdey Ragab
+24 224101209 134 Ahmed Mohamed Ahmed Osman Mohamed
+25 224101211 135 Ahmed Nadi Abdalla Mohamed Elsayed
+26 224101212 136 Nada Othman Omar Mohamad
+27 224101215 137 Mohamed Abdelazez Hassan Khater
+28 224101216 138 Sara Khairy Mahmod Al Shshtauy
+29 224101217 139 Abrar Hatem Hussien Ebrahim Hussien
+30 224101218 140 Mahmoud Yasser Shaban Korany
+31 224101219 141 Mohamed Hany Salama Mohamed Hasan Salama
+32 224101220 142 Mostafa Rafek Ismail Ali Allam
+33 224101221 143 Malak Farag Gomaa Sakr
+34 224101223 144 Khadiga Ashraf Fathy Abdelkader
+35 224101224 145 Mohammed Saber Abdelhameed Elewah
+36 224101227 146 Zahraa Ibrahim Al-Sayed Ibrahim
+37 224101230 147 Nada Ahmed El-Moselhy Mohamed Ahmed
+38 224101233 148 Shorouk Montaser Sabry Abdelsemea Reyad
+39 224101236 149 Yasmine Adly Shrief Soliman
+40 224101237 150 Mohamed Sameh Gad Mohamed
+41 224101238 151 Ezzeldin Samir Salah Hafez Hasona
+42 224101241 152 Moataz Ahmed Ramadan Ibrahim Azaz
+43 224101243 153 Nada Elshenawi Hassan Kiwan
+44 224101244 154 Rania Samy Abdelfdel Hassan Soliman
+Ministry of Higher Education
+King Salman International University
+Registration & Examinations Department
+Nursing - ARB114 - L2 - 2025-12-28 - 11:00 AM to 12:30 PM
+45 224101245 155 Sama Ibrahim Mohamed Abdallah Ibrahim
+46 224101248 156 Yussef Ahmed Moftah
+47 224101251 157 Rawan Ramy Mohamed Abdullah Almaghazi
+48 224101252 158 Menna Allh Mohammed Salah Ali Abo Omar
+49 224101253 159 Mai Mahmoud Ali Riad
+50 224101255 160 Ahmed Said Abd Elgelil Youesf
+51 224101256 161 Mohamed Alaa Abd Elati Abo Elazm Basyouni
+52 224101259 162 Fatma Ibrahim Mohamed Abdelghafar
+Examination Committee Stats & Observers
+Number of Students Attending Number of Absent Students
+Ministry of Higher Education
+King Salman International University
+Registration & Examinations Department
+Signature Statement Of Students Attending Exams
+2025/2026-Fall
+Course Title Literary Appreciation - (Online)
+Faculty Nursing Course Code ARB114
+Exam Building TUR Library Exam Facility L3
+Exam Time 11:00 AM to 12:30 PM Exam Date 2025-12-28
+ID - Sit. Nr. Name Signature
+1 224101260 163 Ahmed Hany Ahmed Abdelhamed
+2 224101261 164 Abd Elbaset Ahmed Elkozamy Elsheshtawy Mohamed
+3 224101262 165 Mohamed Gawdat Ali Telb Elgebaly
+4 224101264 166 Farha Mahmoud Hamed Shrife
+5 224101267 167 Haneen Mahmoud Salah Mabrouk
+6 224101269 168 Eman Ayman Rezk Abdelhamid Rezk
+7 224101271 169 Mohamed Elseed Esmail Ahmed Ahmed
+8 224101275 170 Abdulrahman Juma Salem Abdulhadi
+9 224101276 171 Alaa Gomaa Mohammed Al Safi Nasr
+10 224101279 172 Rahma Hossam Mohamed Ahmed Akool
+11 224101283 173 Abdul Rahman Musad Mahmoud Tayel
+12 224101284 174 Mena Mohammad El Said El Gammal
+13 224101285 175 Abdul Rahman Jumah Ibrahim Atiya Hamada
+14 224101287 176 Mareim Mohamed Mohamed Elgareib
+15 224101288 177 Habiba Nabil Mohamed Ibrahim Matwaly Hair
+16 224101289 178 Fatima Gamal Bassiouni Ibrahim Ismail
+17 224101290 179 Ahmed Saleh Mohammed Ali
+18 224101291 180 Malek Ahmed Ahmed Abdelkhalek Ahmed
+19 224101292 181 Youssef Adel Salem Abd Maqsoud
+20 224101293 182 Aml Mahmoud Mohamed Ibrahem Rizk
+Ministry of Higher Education
+King Salman International University
+Registration & Examinations Department
+Nursing - ARB114 - L3 - 2025-12-28 - 11:00 AM to 12:30 PM
+21 224101294 183 Sara Shaban Abdelaziz Abdelazim
+22 224101295 184 Menna Ibrahem Mohamed Ali Esaa
+23 224101296 185 Mahmoud Momtaz Mohamed Ahmed Ebrihem
+24 224101298 186 Shams Hashem Saadawi Abdelghani Abdel Maqsoud
+25 224101299 187 Mohamed Mostafa Mohamed Mostafa Elfeshawy
+26 224101305 188 Anas Mahmoud Hasan Hasen
+27 224101306 189 Ghada Rajab Radwan Ahmed Radwan
+28 224101310 190 Ahmed Shaker Sabry Abdel Rahman Abdel Mawla
+29 224101311 191 Ahmed Ahmed Mohamed Hassan Nasr
+30 224101312 192 Moaz Mostafa Shaaban Elgamry
+31 224101313 193 Ahmad Mohsen Abdul Rahman Yusuf Basal
+32 224101316 194 Aliaa Farahat Elsaid Elsaid Elged
+33 224101319 195 Ahamed Shahat Abdelsalam Mohamed
+34 224101321 196 Habiba Maher Mohamed Elmahdy
+35 224101322 197 Malak Amr Abdelnaby Srour
+36 224101323 198 Ziad Karim Hussein Abdel Aziz Bayouda
+37 224101326 199 Motaz Mashhour Mohamed Ali Yasen
+38 224101328 200 Mohamed Alsaeed Anwer Mohamed Soudan
+39 224101329 201 Ahmed Salah Atries Mohamed
+40 224101333 202 Amany Mansour Said Zahran
+41 224101334 203 Hanen Mohamed Elsaid Badwy Elarga
+42 224101336 204 Yahia Mohammed Yahia Ali
+43 224101337 205 Maram Mahmoud Mahmoud Elsherbiny
+44 224101339 206 Eman Saeid Elsaid Ahmed Hablas
+Ministry of Higher Education
+King Salman International University
+Registration & Examinations Department
+Nursing - ARB114 - L3 - 2025-12-28 - 11:00 AM to 12:30 PM
+45 224101340 207 Abd Elrhman Mohamed Salem Mohamed Salem
+46 224101343 208 Mohamed Samir Mohamed Ebrahim Abuziad
+47 224101344 209 Haneen Mostafa Said Zidan
+48 224101345 210 Mohammed Wajih Al-Batea Alqalfat
+49 224101347 211 Ahmed Khamis Abdul Latif Abbas
+50 224101348 212 Hadeer Shiham Elsied Abofarw
+51 224101350 213 Mohamed Mahmoud Iberaim Elmasery
+52 224101351 214 Sara Gaber Abdelshafy Mostafa Elrewny
+53 224101354 215 Rahma Elsayed Mohamed Gomaa Kabeel Farag
+54 224101356 216 Abdullah Mustafa Hassan Salam
+Examination Committee Stats & Observers
+Number of Students Attending Number of Absent Students
+Ministry of Higher Education
+King Salman International University
+Registration & Examinations Department
+Signature Statement Of Students Attending Exams
+2025/2026-Fall
+Course Title Literary Appreciation - (Online)
+Faculty Nursing Course Code ARB114
+Exam Building TUR Library Exam Facility L4
+Exam Time 11:00 AM to 12:30 PM Exam Date 2025-12-28
+ID - Sit. Nr. Name Signature
+1 224101359 217 Abdalla Ayman Elsaid Eldeep
+2 224101366 218 Fatma Hamdi Mohamed Ibrahem Elmezayen
+3 224101367 219 Hasan Mohamed Ali Abdella
+4 224101368 220 Hisham Amir Attia Negm Ibrahim
+5 224101369 221 Heba Masoud Mahmoud Abdulrahman Abdulsalam
+6 224101373 222 Saeed Abdelhamid Saeed Eid Alkady
+7 224101375 223 Abdelrhman Nasser Ali Abdelaziz
+8 224101376 224 Diab Talal Selem Suliman
+9 224101377 225 Reem Abd Alrahman
+10 224101378 226 Abdalallh Yaser Ahmed Mohamed Ibrahim Alsaka
+11 224101384 227 Mohamed Ebrahiem Mohamed Mostafa Ali Allam
+12 224101386 228 Dina Mohamed Salah Ahmed
+13 224101387 229 Mohamed Wageeh Abdelmenem Ghaly
+14 224101395 230 Mahmoud Shawky Abdelmeniem Khalil Barakat
+15 224101396 231 Ahmed Samy Ibrahim Zakria
+16 224101397 232 Hussein Atiya Rajab Hussein Al-Atar
+17 224101399 233 Abdelnasser Ramadan Kamel Ibrahim
+18 224101401 234 Aliaa Attia Mohamed Hamad Zayed
+19 224101402 235 Mustafa Muhammad Hussein Muhammad Nasser
+20 224101403 236 Basmala Saber Mohamed Mohamady
+Ministry of Higher Education
+King Salman International University
+Registration & Examinations Department
+Nursing - ARB114 - L4 - 2025-12-28 - 11:00 AM to 12:30 PM
+21 224101404 237 Mariam Mohamed Saed Sleim Hassan
+22 224101406 238 Ayat Ali Kamal Eldawkhly
+23 224101407 239 Mariem Abdelghany Ahmed
+24 224101409 240 Shymaa Ayman Aboelmaged Mbark
+25 224101410 241 Eslam Ahmed Mostafa Mohamed
+26 224101412 242 Ahmed Mohamed Zakaria Kamel
+27 224101413 243 Abdelrahman Tharwat Abdelrahman Mohamed
+28 224101415 244 Samar Ibrahim Alsayed Ibrahim Awad
+29 224101418 245 Abdullah Ahmed Shehata
+30 224101421 246 Mariam Hamza Abdelsalam Mansour
+31 224101423 247 Ibrahim Mohamed Ibrahim Abusalama
+32 224101424 248 Abanob Wageh Zaki Azer Awadalla
+33 224101429 249 Alaa Ebrahim Saad Mostafa Elgendy
+34 224101433 250 Ali Abdelsalam Ali Eldawakhly
+35 224101436 251 Mohamed Elsayed Moustafa El Sayed
+36 224101442 252 Mohamed Elsaaed Mohmoud Elhamaki
+37 224101444 253 Zeyad Muhammed Basuoni Ali Basuoni Abo Yosif
+38 224101447 254 Abdulrahman Abdullah Shaaban Saad Abdo
+39 224101448 255 Nesma Ashraf Saiedahmed Kotb
+40 224101450 256 Ahmed Alas Mohamed Elsayed El Seady
+41 224101453 257 Abdelrhman Mohamed Bsiony Abdo
+42 224101454 258 Hamza Hesham Abdelaty Abdelhalem Mohamed
+43 224101456 259 Habiba Hany Salah Abdel Hakim Ghonim
+44 224101457 260 Ahmed Lhab Farid Mohamed
+Ministry of Higher Education
+King Salman International University
+Registration & Examinations Department
+Nursing - ARB114 - L4 - 2025-12-28 - 11:00 AM to 12:30 PM
+45 224101461 261 Mohamed Abdul Halim Abboud Shalaby
+46 224101462 262 Ahmed Ragab Abdelrazik Elmetwaly Ragab
+47 224101463 263 Saga Mahmoud Abd Elfttah Abd Elaziz
+48 224101471 264 Ahmed Saeed Mohamed Issa
+49 224101472 265 Mohamed Khamis El Sayed Mohamed
+50 224101473 266Abd El Rahman Waleed Mohamed Abd El Shafy Abo Zaid Ragab
+51 224101474 267 Mina Harby Zaky Ghattas Elkhayat
+52 224101478 268 Shimaa Elsayed Abdelluh Abdelhamid
+53 224101479 269 Nourhan Samy Shaban Abdelaziz Kasim
+54 224101485 270 Aya Mahmoud Lotfi Mahmoud Ibrahim
+Examination Committee Stats & Observers
+Number of Students Attending Number of Absent Students
+`;
+
+        // State variables
+        let students = [];
+        let currentHall = "";
+        const courseCode = "ARB114";
+        const courseTitle = "Literary Appreciation - (Online)";
+        const examDateStr = "2025-12-28";
+        const examTimeStart = "11:00 AM";
+        const examTimeEnd = "12:30 PM";
+
+        // DOM Elements
+        const searchInput = document.getElementById('searchInput');
+        const resultsArea = document.getElementById('resultsArea');
+        const totalCountDiv = document.getElementById('totalCount');
+        const countdownDiv = document.getElementById('countdown');
+        const hallLegend = document.getElementById('hallLegend');
+        const courseTitleDisplay = document.getElementById('courseTitleDisplay');
+        const courseDateDisplay = document.getElementById('courseDateDisplay');
+
+        // Initialize
+        function init() {
+            parseData();
+            updateHeaderInfo();
+            totalCountDiv.textContent = `إجمالي الطلاب: ${students.length}`;
+            
+            searchInput.addEventListener('input', handleSearch);
+        }
+
+        // Data Parser
+        function parseData() {
+            const lines = rawData.split('\n');
+            
+            lines.forEach(line => {
+                line = line.trim();
+                if (!line) return;
+
+                // Check for Hall Info
+                if (line.includes("Exam Facility")) {
+                    const parts = line.split(' ');
+                    currentHall = parts[parts.length - 1]; // Get last part (L1a, L1b, etc.)
+                    return;
+                }
+
+                // Check for Student Data
+                // Updated Regex: Captures ID (9 digits), then digits for Sit, then anything for Name
+                // This handles the case where there is no space between Sit number and Name
+                const studentRegex = /^(\d+)\s(\d{9})\s(\d+)(.*)$/;
+                const match = line.match(studentRegex);
+
+                if (match && currentHall) {
+                    const student = {
+                        id: match[2],
+                        sit: match[3],
+                        name: match[4].trim(), // Trim removes accidental leading space if present
+                        hall: currentHall
+                    };
+                    students.push(student);
+                }
+            });
+        }
+
+        // Update Header Info
+        function updateHeaderInfo() {
+            const dateObj = new Date(examDateStr + "T00:00:00");
+            const days = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+            const dayName = days[dateObj.getDay()];
+
+            courseTitleDisplay.textContent = `${courseTitle} | ${courseCode}`;
+            courseDateDisplay.textContent = `يوم الامتحان: ${examDateStr} (${dayName})`;
+        }
+
+        // Search Handler
+        function handleSearch(e) {
+            const query = e.target.value.trim().toLowerCase();
+            
+            if (query === "") {
+                // Reset state
+                resultsArea.innerHTML = "";
+                totalCountDiv.style.display = "inline-block";
+                countdownDiv.style.display = "none";
+                hallLegend.style.display = "none";
+                return;
+            }
+
+            // Hide total count when searching
+            totalCountDiv.style.display = "none";
+
+            // Filter logic
+            const matches = students.filter(s => {
+                // ID match
+                if (s.id === query) return true;
+                // Exact Name match
+                if (s.name.toLowerCase() === query) return true;
+                return false;
+            });
+
+            displayResults(matches);
+        }
+
+        // Display Logic
+        function displayResults(matches) {
+            resultsArea.innerHTML = "";
+            
+            // Show Legend and Countdown only if we have results
+            if (matches.length > 0) {
+                hallLegend.style.display = "block";
+                showCountdown();
+                
+                // We display only one specific student (assuming ID/Unique Name)
+                // Or all matches (unlikely for exact match, but possible if duplicate data)
+                matches.forEach(student => {
+                    renderStudentCard(student);
+                });
+            } else {
+                hallLegend.style.display = "none";
+                countdownDiv.style.display = "none";
+                
+                // Optional: No results message
+                resultsArea.innerHTML = `<div style="grid-column: 1/-1; text-align:center; color:#e74c3c; font-weight:bold;">لا توجد نتائج مطابقة</div>`;
+            }
+        }
+
+        function renderStudentCard(student) {
+            const labels = {
+                name: "اسم الطالب",
+                id: "رقم الجامعي (ID)",
+                sit: "رقم الجلوس",
+                hall: "القاعة",
+                start: "بداية الامتحان",
+                end: "نهاية الامتحان",
+                duration: "مدة الامتحان"
+            };
+
+            // Format Hall Name (New Name Only)
+            let hallDisplay = student.hall.toUpperCase();
+            
+            // Create HTML string for boxes
+            const cardHTML = `
+                <div class="result-box">
+                    <span class="box-label">${labels.name}</span>
+                    <span class="box-value">${student.name}</span>
+                </div>
+                <div class="result-box">
+                    <span class="box-label">${labels.id}</span>
+                    <span class="box-value">${student.id}</span>
+                </div>
+                <div class="result-box">
+                    <span class="box-label">${labels.sit}</span>
+                    <span class="box-value">${student.sit}</span>
+                </div>
+                <div class="result-box">
+                    <span class="box-label">${labels.hall}</span>
+                    <span class="box-value">${hallDisplay}</span>
+                </div>
+                <div class="result-box">
+                    <span class="box-label">${labels.start}</span>
+                    <span class="box-value">${examTimeStart}</span>
+                </div>
+                <div class="result-box">
+                    <span class="box-label">${labels.end}</span>
+                    <span class="box-value">${examTimeEnd}</span>
+                </div>
+                <div class="result-box">
+                    <span class="box-label">${labels.duration}</span>
+                    <span class="box-value">ساعة ونصف</span>
+                </div>
+            `;
+
+            resultsArea.innerHTML = cardHTML;
+        }
+
+        // Countdown Logic
+        function showCountdown() {
+            countdownDiv.style.display = "block";
+            const examDate = new Date(examDateStr + "T00:00:00");
+            const today = new Date();
+            today.setHours(0,0,0,0);
+
+            // Difference in milliseconds
+            const diff = examDate - today;
+            // Convert to days (1000ms * 60s * 60m * 24h)
+            // Note: We must subtract 1 from floor calculation to exclude exam day and current day logic strictly.
+            // Example: Today 26, Exam 28. Diff is 2 days. We want "1 day" (the 27th).
+            // Example: Today 27, Exam 28. Diff is 1 day. We want "0 days" (immediate).
+            // Actually, prompt says: "Don't count exam day or current day".
+            // 26th -> 27th -> 28th. 27th is the ONLY full day in between. Count = 1.
+            // 25th -> 26th -> 27th -> 28th. 26th, 27th are full days. Count = 2.
+            
+            const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+            
+            // Logic: If diff is 1 (tomorrow is exam), remaining full days = 0.
+            // If diff is 2 (day after tomorrow is exam), remaining full days = 1.
+            // Formula: diffDays - 1
+            
+            let remaining = diffDays - 1;
+            if (remaining < 0) remaining = 0;
+
+            const daysSpan = document.getElementById('daysRemaining');
+            daysSpan.textContent = remaining;
+
+            // Color logic
+            countdownDiv.className = ""; // Reset classes
+            if (remaining > 2) {
+                countdownDiv.classList.add('count-green');
+            } else {
+                countdownDiv.classList.add('count-red');
+            }
+        }
+
+        // Run
+        init();
+
+    </script>
+</body>
+</html>
